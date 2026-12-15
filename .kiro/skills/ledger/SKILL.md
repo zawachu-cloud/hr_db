@@ -47,6 +47,16 @@ description: 每日記帳:把老闆貼的當日收入(現金 / LINE Pay)與支�
 
 ## 2. 查詢與計算(唯讀)
 
+0. **hr 新鮮度檢查**(只在本次要算入帳日或撥還日時做,即下面第 4、6 步):算日期的程式與假日表讀本機 hr,本機落後遠端可能算錯。
+   ```bash
+   HR="$HOME/orca/projects/hr"
+   DEPS="frontend/lib/bank-days.js frontend/lib/owner-advance.js frontend/lib/holidays.js frontend/lib/date-str.js frontend/lib/format.js"
+   git -C "$HR" fetch --quiet origin main || echo "fetch 失敗"
+   git -C "$HR" rev-list --count HEAD..origin/main
+   git -C "$HR" diff --name-only HEAD origin/main -- $DEPS
+   ```
+   落後筆數 > 0 且 diff 列出檔案:停下來告訴 zawa「hr 本機落後遠端,算日期的檔有更新,請先在 hr pull」,不繼續算。落後但 diff 為空:一句帶過、照常算。fetch 失敗(沒網路等):一句提醒 zawa,照常用本機檔案算,不擋流程。**不得在 hr 執行 pull / merge / reset / checkout**,hr 只讀。`DEPS` 是 `bank-days.js`、`owner-advance.js` 遞迴 import 的檔案,這兩支改 import 時要同步更新。
+
 1. **重複檢查**:同店 `spend_date` = 該日的非 LINE Pay 筆,及 `sale_date` = 該日的筆。代墊列另以 `is_owner_advance` 且 `spend_date` = 撥還日、`period_ym` = 購買月、金額與說明相同比對。已存在就列出來問 zawa,不寫。
 2. **手續費類別**(月手續費用):`select id from expense_categories where store_id=… and name='手續費' and is_active order by created_at limit 1`,不寫死 id。查無結果就在 §4 同一交易內建立,§3 明細註明「將新建類別『手續費』」。
 3. **月手續費重複檢查**:同店 `payment_method='linepay'`、`direction='out'`、`period_ym` = 該月、`note like 'LINE Pay 手續費 M 月%'` 已存在就列出來問 zawa,不寫。
