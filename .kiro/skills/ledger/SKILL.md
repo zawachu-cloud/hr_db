@@ -101,6 +101,8 @@ commit;
 
 讀回本次寫入的筆,逐欄對照明細;月手續費筆的 `category_id` 不可為 null。回報給 zawa:寫入幾筆、核對結果。寫錯不要自行刪除,先回報。
 
+核對通過後執行 `scripts/backup-prod.sh`(唯讀匯出 prod、age 加密,覆蓋 `~/orca/projects/hr_db/dumps/hr-prod-latest.dump.age`),把輸出的摘要行(含超過 400 MB 的提醒)附在回報。失敗就回報錯誤訊息,不 rollback 已寫入的帳。
+
 ## 6. 查撥還金額(唯讀)
 
 zawa 問「某日要匯多少給負責人」時用。撥還日沒指定就問 zawa 要哪一天(常見是 5 號)。結果與收支總匯「代墊撥還」卡同一份資料。用 §0 的連線方式執行:

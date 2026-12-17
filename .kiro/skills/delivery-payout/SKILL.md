@@ -134,7 +134,8 @@ order by created_at;
 - 佣金與收費筆的 `linked_entry_id` 都指向收入筆。
 - 收入 − 佣金 − 收費項目 = 撥款。
 - 寫錯不自行刪除,先回報 zawa。
-- 回報寫入幾筆、核對結果、銀行淨收。
+- 核對通過後執行 `scripts/backup-prod.sh`(唯讀匯出 prod、age 加密,覆蓋 `~/orca/projects/hr_db/dumps/hr-prod-latest.dump.age`),把輸出的摘要行(含超過 400 MB 的提醒)附在回報。失敗就回報錯誤訊息,不 rollback 已寫入的帳。
+- 回報寫入幾筆、核對結果、銀行淨收、備份摘要行。
 - 刪除 `/tmp/<平台>_<日期>/`。
 
 ## 8. Uber Eats 實例
