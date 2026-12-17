@@ -54,8 +54,7 @@
 
 ## 重新產生此快照
 ```bash
-set -a; . ./.env.dev; set +a
-POOL="postgresql://postgres.${SUPABASE_PROJECT_REF}:${SUPABASE_DB_PASSWORD}@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres"
-psql "$POOL" -c "select app_schema_version();"
-psql "$POOL" -c "\d public.<table>"   # 看單表完整定義/索引/FK
+set -a; . ./.env.prod; set +a
+psql "$SUPABASE_DB_URL" -c "select app_schema_version();"
+psql "$SUPABASE_DB_URL" -c "\d public.<table>"   # 看單表完整定義/索引/FK
 ```

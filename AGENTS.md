@@ -5,27 +5,24 @@
 
 ## 用途與邊界
 
-- **做什麼**:連 dev/prod DB 跑 SQL、檢視 schema、驗證資料/計薪假設、起草 migration 草案。
+- **做什麼**:連 prod DB 跑 SQL、檢視 schema、驗證資料/計薪假設、起草 migration 草案。
 - **不做什麼**:不放前端、不重建 hr 應用;正式 migration 仍以 `../hr/supabase/migrations` 為單一真實來源,本 repo 只產「草案」,確認後再搬回 hr 走正式部署流程。
 - **現行 schema 概覽**:見 `docs/schema.md`(由 live DB 產生的快照;可重新產生)。
 - **業務名詞**:見 `docs/glossary.md`。
 
-## 連線(dev / prod)
+## 連線(僅 prod)
 
-- 憑證在 `.env.dev` / `.env.prod`(已由 hr 複製真實值、已 gitignore,**已授權使用、勿印出值/勿提交**)。
-- **「select」= 查詢 DB,預設對 prod 跑**(唯讀、安全)。老闆說「select …」或要某筆資料時,直接對 **prod**(`vdvcysrbxxfonylodkrk`,ap-southeast-1)執行查詢,不需再問對哪個環境。
-- **「update」= 修改 DB,預設對 prod 跑**。老闆說「update …」要改某筆資料時,直接對 **prod** 執行(已授權,不需再問環境);仍須先一句話說明「將改什麼、影響哪些列」,`drop`/`truncate`/大量刪改等破壞性動作仍先確認。append-only 表(如 `time_punches`)依其機制改(作廢+修正筆),不硬繞 guard。
-- **例外**:`/ledger` 每日記帳、`/delivery-payout` 外送平台撥款記帳直接寫 prod 的 `ledger_entries`(已授權),仍須先列明細等 zawa 回 yes。
-- **其餘寫入 / 破壞性 / 實驗動作仍預設 dev**(`xdznbojweiyvfaeuwjaj`,ap-southeast-2)。
-- psql 走 pooler(dev 直連為 IPv6 本機連不到)。**連線指令、載入 env 的寫法見 `.kiro/steering/db-connect.md`**。
+- 本專案只有 prod(`vdvcysrbxxfonylodkrk`,ap-southeast-1),沒有 dev。憑證在 `.env.prod`(已由 hr 複製真實值、已 gitignore,**已授權使用、勿印出值/勿提交**)。
+- **「select」= 查詢 DB**(唯讀、安全),直接跑,不需再問環境。
+- **「update」= 修改 DB**,直接對 prod 執行(已授權);先一句話說明「將改什麼、影響哪些列」,`drop`/`truncate`/大量刪改等破壞性動作先確認。append-only 表(如 `time_punches`)依其機制改(作廢+修正筆),不硬繞 guard。
+- **例外**:`/ledger` 每日記帳、`/delivery-payout` 外送平台撥款記帳寫 prod 的 `ledger_entries`(已授權),仍須先列明細等 zawa 回 yes。
+- psql 走 pooler。**連線指令、載入 env 的寫法見 `.kiro/steering/db-connect.md`**。
 
 ## DB 安全(最高優先)
 
-- **寫入預設 dev、唯讀 select 預設 prod**:破壞性/寫入/實驗動作一律先在 dev;唯讀查詢(select)直接對 prod;**但老闆說「update …」= 對 prod 修改(已授權)**,仍先說明將改什麼;破壞性動作仍先確認。
+- **無 dev**:唯讀 select 直接跑;寫入先說明將改什麼、影響哪些列;破壞性動作先確認。
 - **additive 原則**:規則見全域 `rules/USER.md`(repoManager,每個 session 自動載入)。本 repo 補充:參數以新增帶生效年月的一筆取代修改。
 - **破壞性動作先確認**:`drop`/`truncate`、改 RLS/權限、大量 update/delete、`git push --force`、`reset --hard` 等,先說明風險並取得老闆確認。
-- **例外**:`/ledger`、`/delivery-payout` 寫 prod 的 `ledger_entries`,見〈連線〉。
-- **唯讀查詢可直接跑**;寫入(含 dev)先說明將改什麼。
 - **金鑰**:`service_role` 僅後端用,不進前端/版控;真實值只在 `.env.*`。個資(身分證/銀行/PIN)不外流至日誌或第三方。
 - 完整規範見 `.kiro/steering/db-safety.md`(`auto`)。
 
