@@ -14,7 +14,7 @@
 
 - 本專案只有 prod(`vdvcysrbxxfonylodkrk`,ap-southeast-1),沒有 dev。憑證在 `.env.prod`(已由 hr 複製真實值、已 gitignore,**已授權使用、勿印出值/勿提交**)。
 - **「select」= 查詢 DB**(唯讀、安全),直接跑,不需再問環境。
-- **「update」= 修改 DB**,直接對 prod 執行(已授權);先一句話說明「將改什麼、影響哪些列」,`drop`/`truncate`/大量刪改等破壞性動作先確認。append-only 表(如 `time_punches`)依其機制改(作廢+修正筆),不硬繞 guard。
+- **「update」= 修改 DB**,直接對 prod 執行(已授權);先一句話說明「將改什麼、影響哪些列」,`drop`/`truncate`/大量刪改等破壞性動作先確認。有 guard trigger 的表(如 `leave_requests`)依其機制改(作廢+修正筆),不硬繞 guard。`time_punches` 自 hr migration 0040 起可直接編輯與刪除。
 - **例外**:`/ledger` 每日記帳、`/delivery-payout` 外送平台撥款記帳寫 prod 的 `ledger_entries`(已授權),仍須先列明細等 zawa 回 yes。
 - psql 走 pooler。**連線指令、載入 env 的寫法見 `.kiro/steering/db-connect.md`**。
 

@@ -18,7 +18,7 @@
 - **employee_private**: employee_id NN, store_id NN, national_id_enc, bank_account_enc, insured_salary NN, labor/health_insured_salary, pension_wage, dependents NN(+health/tax_dependents), labor_pension_self NN, punch_pin, phone — 敏感個資(owner-only)
 
 ### 出勤 / 打卡 / 排班
-- **time_punches**: employee_id NN, punch_at NN, direction NN, source NN, status NN, voided_by/at/void_reason、corrects_id, store_id — 原始打卡,append-only(作廢+修正筆);目前表上無 guard trigger
+- **time_punches**: employee_id NN, punch_at NN, direction NN, source NN, status NN, voided_by/at/void_reason、corrects_id, store_id — 原始打卡;0040 起可直接編輯與刪除(guard trigger 已移除),操作留 `audit_logs`
 - **attendance**: employee_id NN, period_ym NN, regular/overtime/holiday_hours NN, special_hours jsonb NN, unpaid_special_days NN, overtime_tiers jsonb NN, rest_day_tiers jsonb NN, store_id NN — 月時數彙總
 - **attendance_adjustments**: store_id NN, employee_id NN, work_date NN, start/end_override, shift_id — 工時更正(兼職依班表計薪下補實際上下班,見 hr `docs/scheduling.md`)
 - **attendance_bonus_overrides**: employee_id NN, period_ym NN, granted NN — 全勤獎金人工調整
