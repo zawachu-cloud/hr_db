@@ -1,7 +1,7 @@
 # docs/schema.md — 現行 schema 快照
 
 > 由 **prod** live DB 產生(2026-12-17)。schema 版本:**0054**(`select app_schema_version()`)。
-> public 共 33 張表,皆已啟用 **RLS**。欄位型別後 `NN`=NOT NULL;`*_at`/`created_*`/`updated_*`/`note` 等通用欄位多半省略。此為快照,異動以 `../hr/supabase/migrations` 為準;過時可重新產生(見末段)。
+> public 共 35 張表,皆已啟用 **RLS**。欄位型別後 `NN`=NOT NULL;`*_at`/`created_*`/`updated_*`/`note` 等通用欄位多半省略。此為快照,異動以 `../hr/supabase/migrations` 為準;過時可重新產生(見末段)。
 
 ## 表(依領域)
 
