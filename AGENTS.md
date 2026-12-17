@@ -31,6 +31,7 @@
 - 資料表/欄位 `snake_case`;金額以**整數(新台幣元)**;時間存 UTC、顯示 Asia/Taipei。
 - 文件/說明用繁體中文,SQL 識別符用英文。
 - **`/ledger` 簡寫**(zawa 慣用,不必再問):`現`=cash、`信`=信用卡 `creditcard`、`line`=`linepay`。信用卡收入與現金同式:`spend_date`=當日、`sale_date`=null。`支 名稱 N`=現金支出、`invoice_status`=pending。其餘規則見 `/ledger` skill。
+- **每日備份**:`/ledger`、`/delivery-payout` 寫入成功後跑 `scripts/backup-prod.sh`,把 prod 以 age 加密覆蓋存成 `~/orca/projects/hr_db/dumps/hr-prod-latest.dump.age`(只留一份、不進版控),並回報 DB 大小(超過 400 MB 提醒;免費上限 500 MB)。不清理 DB 資料。
 - 實驗性 SQL/產出放 `tmp/` 或 `dumps/`(已 gitignore,不進版控、不讀入 context)。
 - 文件力求精簡:每次都要讀的放本檔,其餘細節放 `auto` steering,避免重複、省 token。
 
