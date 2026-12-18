@@ -18,6 +18,10 @@ description: 把 foodpanda / Uber Eats 對帳單(zip/PDF/xlsx 或貼上的對帳
 - 顧客個資(姓名、電話、地址、備註)不寫進任何檔、note 或回報。
 - PDF 用 `pdftotext -layout`。xlsx 用 `python3` + `openpyxl`(3.1.5,已安裝)。pandas 沒裝;`unzip` 可用。不得安裝新依賴。
 
+### DB 會擋的錯
+
+寫入的規則由資料庫強制(hr 的 0055,與 `/ledger` 相同),違規時整批 rollback,錯誤訊息含規則名。這裡最容易碰到:佣金或收費筆綁的收入不同店、綁的對象不是收入或是轉帳(`ledger_entries_linked_*`)、金額為負、收入帶發票狀態。遇到就回報 zawa,不改成別的組合硬塞。規則全文見 `$HOME/orca/projects/hr/docs/daily-expenses.md` §2「資料庫寫入規則(0055)」。稽核由觸發器自動寫入 `audit_logs`,skill 不手寫。
+
 ## 1. 對帳檔格式
 
 ### foodpanda
@@ -78,6 +82,8 @@ Uber Eats 的明細:
 
 兩筆支出都是 `手續費` 類別、`linked_entry_id` 指向收入筆。沒有修正扣款就不記該筆。
 
+金額一律記正數。佣金、收費與扣款都是支出,不記負數;與收入同店。
+
 ## 4. 查詢(唯讀)
 
 ```sql
@@ -124,10 +130,12 @@ commit;
 ## 7. 讀回核對與回報
 
 ```sql
-select spend_date, direction, amount, payment_method, category_id, note, invoice_status, linked_entry_id, period_ym
+select id, spend_date, direction, amount, payment_method, category_id, note, invoice_status, linked_entry_id, period_ym
 from ledger_entries
 where store_id = '<store_id>' and payment_method = '<pm>' and spend_date = '<撥款日>' and note like '<平台名> %'
 order by created_at;
+-- 稽核筆數:entity_id 放上面讀回的 id,結果須等於寫入筆數(2 或 3)
+select count(*) from audit_logs where entity = 'ledger_entries' and action = 'create' and entity_id in ('<id>', …);
 ```
 
 - 逐欄對照 §5 明細。

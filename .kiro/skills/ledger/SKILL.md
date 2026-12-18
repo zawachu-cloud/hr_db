@@ -24,6 +24,12 @@ description: 每日記帳:把老闆貼的當日收入(現金 / LINE Pay)與支�
 - 不建暫存檔(即使 `tmp/` 已 gitignore,也不放含連線資訊或敏感內容的檔),SQL 一律用 heredoc。
 - 回報不帶員工個資。
 
+### DB 會擋的錯
+
+`ledger_entries` 的規則由資料庫強制(hr 的 0055)。違規時整批 rollback,錯誤訊息含規則名(例如 `ledger_entries_transfer_no_category`)。常見的:收入或轉帳帶發票狀態或代墊、轉帳帶類別、金額為負、`period_ym` 不是 `YYYY-MM`、佣金 / 收費筆綁的收入不同店或不是收入(`ledger_entries_linked_*`)。遇到就回報 zawa,不改成別的組合硬塞。規則全文見 `$HOME/orca/projects/hr/docs/daily-expenses.md` §2「資料庫寫入規則(0055)」。
+
+稽核由觸發器自動寫入 `audit_logs`(本機 psql 寫入時 `actor` 為 null、`diff.source` 為 `direct`),skill 不手寫 `audit_logs`。
+
 ## 1. 解析輸入 → 明細
 
 預設規則(輸入有註明就照註明,例如「宜承4100 銀行 已收發票」):
@@ -99,7 +105,7 @@ commit;
 
 ## 5. 讀回核對與回報
 
-讀回本次寫入的筆,逐欄對照明細;月手續費筆的 `category_id` 不可為 null。回報給 zawa:寫入幾筆、核對結果。寫錯不要自行刪除,先回報。
+讀回本次寫入的筆,逐欄對照明細;月手續費筆的 `category_id` 不可為 null。稽核筆數核對:寫入語句加 `returning id` 取得 id,再查 `select count(*) from audit_logs where entity = 'ledger_entries' and action = 'create' and entity_id in ('<id>', …);`,須等於寫入筆數。回報給 zawa:寫入幾筆、核對結果。寫錯不要自行刪除,先回報。
 
 核對通過後執行 `scripts/backup-prod.sh`(唯讀匯出 prod、age 加密,覆蓋 `~/orca/projects/hr_db/dumps/hr-prod-latest.dump.age`),把輸出的摘要行(含超過 400 MB 的提醒)附在回報。失敗就回報錯誤訊息,不 rollback 已寫入的帳。
 
