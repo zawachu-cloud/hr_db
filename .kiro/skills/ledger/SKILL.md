@@ -44,6 +44,7 @@ description: 每日記帳:把老闆貼的當日收入(現金 / LINE Pay)與支�
 
 共同欄位:`store_id` = 唯一那間店(查 `stores`;有多間店時問 zawa)、`period_ym` = 該日(銷售日 / 購買日)當月、`payee` = null、`is_transfer` = false、`is_recurring` = false、`is_owner_advance` = false、`created_by` = null(近期慣例)。
 
+- **品名自動改寫**(zawa 慣用,不必再問;note 寫改寫後的名稱):`豆腐` → `好運通-豆腐`、`菇` → `好運通-菇`。
 - 代墊列:`is_owner_advance` = true,`period_ym` = 購買日當月(不是撥還月),`spend_date` = 撥還日。撥還日一律購買日的次月 5 號,週末與國定假日不順延。依 §2 第 6 點算。欄位需已套用 `0054`。
 - 年份:用台灣今天的年份;推出來的日期晚於今天時,問 zawa。
 - 月手續費 note 用**全形**「（」「）」,例 `LINE Pay 手續費 11 月（HZ43850559 497 + HH41032292 261）`。
